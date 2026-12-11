@@ -35,9 +35,24 @@ struct ContentView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .overlay(alignment: .topTrailing) {
             if !app.places.isEmpty {
-                BottomBar(places: app.places, selection: app.selection) { showLocations = true }
+                Button { showLocations = true } label: {
+                    Image(systemName: "list.bullet")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 40, height: 40)
+                        .background(Color.white.opacity(0.12), in: Circle())
+                }
+                .accessibilityLabel("Orte verwalten")
+                .padding(.trailing, 16)
+                .padding(.top, 4)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if app.places.count > 1 {
+                PageDots(places: app.places, selection: app.selection)
+                    .padding(.bottom, 4)
             }
         }
         .sheet(isPresented: $showLocations) {
@@ -56,39 +71,25 @@ struct ContentView: View {
     }
 }
 
-private struct BottomBar: View {
+private struct PageDots: View {
     let places: [Place]
     let selection: String?
-    let onList: () -> Void
 
     var body: some View {
-        HStack {
-            Image(systemName: "map").opacity(0) // Platzhalter für Symmetrie
-            Spacer()
-            HStack(spacing: 7) {
-                ForEach(places) { p in
+        HStack(spacing: 7) {
+            ForEach(places) { p in
+                Group {
                     if p.isCurrentLocation {
-                        Image(systemName: "location.fill")
-                            .font(.system(size: 9))
-                            .opacity(p.id == selection ? 1 : 0.4)
+                        Image(systemName: "location.fill").font(.system(size: 8))
                     } else {
-                        Circle()
-                            .frame(width: 7, height: 7)
-                            .opacity(p.id == selection ? 1 : 0.4)
+                        Circle().frame(width: 6, height: 6)
                     }
                 }
+                .foregroundStyle(.white)
+                .opacity(p.id == selection ? 1 : 0.35)
             }
-            Spacer()
-            Button(action: onList) {
-                Image(systemName: "list.bullet")
-                    .font(.title3)
-            }
-            .accessibilityLabel("Orte verwalten")
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .background(.ultraThinMaterial)
+        .allowsHitTesting(false)
     }
 }
 
@@ -103,7 +104,7 @@ private struct WelcomeView: View {
             Image(systemName: "cloud.sun.fill")
                 .symbolRenderingMode(.multicolor)
                 .font(.system(size: 90))
-            Text("Wetter")
+            Text("Weathery")
                 .font(.largeTitle.bold())
             Text("Präzises Wetter für jeden Ort.")
                 .multilineTextAlignment(.center)

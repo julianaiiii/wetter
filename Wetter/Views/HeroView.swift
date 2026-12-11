@@ -82,7 +82,7 @@ struct HeroView: View {
             }
             .padding(.horizontal, 8)
             .padding(.top, 16)
-            .padding(.bottom, 20)
+            .padding(.bottom, 30)
         }
         .animation(.snappy(duration: 0.25), value: scrubIndex)
     }

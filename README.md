@@ -1,4 +1,4 @@
-# Wetter ☀️🌧️
+# Weathery
 
 Eine iOS-Wetter-App (SwiftUI, iOS 17+), die mehr kann als Apple Wetter. Die IPA wird automatisch mit **GitHub Actions** gebaut.
 
@@ -25,8 +25,8 @@ Wetterdaten: [Open-Meteo](https://open-meteo.com), kostenlos und ohne API-Key (C
 
 ## IPA herunterladen
 
-1. Unter **Actions → Build IPA** den letzten erfolgreichen Lauf öffnen und das Artefakt `Wetter-ipa` laden,
-   **oder** unter **Releases** die neueste `Wetter.ipa` herunterladen.
+1. Unter **Actions → Build IPA** den letzten erfolgreichen Lauf öffnen und das Artefakt `Weathery-ipa` laden,
+   **oder** unter **Releases** die neueste `Weathery.ipa` herunterladen.
 2. Die IPA ist **unsigniert**. Installieren kannst du sie mit:
    - **AltStore** / **SideStore**: IPA in der App öffnen
    - **Sideloadly** (Windows/Mac): iPhone anschließen, IPA hineinziehen, mit deiner Apple-ID signieren
@@ -44,7 +44,7 @@ xcodegen generate
 xcodebuild -scheme Wetter -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
 ```
 
-Danach wird `Wetter.app` in `Payload/` gepackt und als `Wetter.ipa` gezippt.
+Danach wird `Wetter.app` in `Payload/` gepackt und als `Weathery.ipa` gezippt.
 
 ## Projektstruktur
 

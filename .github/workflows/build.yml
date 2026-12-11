@@ -44,23 +44,23 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Wetter.app Payload/
-          zip -qry Wetter.ipa Payload
-          ls -lh Wetter.ipa
+          zip -qry Weathery.ipa Payload
+          ls -lh Weathery.ipa
 
       - name: IPA als Artefakt hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: Wetter-ipa
-          path: Wetter.ipa
+          name: Weathery-ipa
+          path: Weathery.ipa
 
       - name: Release veröffentlichen
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Wetter Build ${{ github.run_number }}
+          name: Weathery Build ${{ github.run_number }}
           body: |
             Unsignierte IPA – installieren mit AltStore, SideStore oder Sideloadly.
             Commit: ${{ github.sha }}
-          files: Wetter.ipa
+          files: Weathery.ipa
           make_latest: true
