@@ -8,6 +8,8 @@ final class PlaceWeatherModel {
     var snapshot: WeatherSnapshot?
     var air: AirQuality?
     var comparison: ModelComparison?
+    /// Aktuelle Temperatur aus mehreren Quellen
+    var sources: [SourceReading] = []
     var errorMessage: String?
     var isLoading = false
     /// Gewählte Stunde im Tagesverlauf (nil = jetzt)
@@ -36,6 +38,7 @@ final class PlaceWeatherModel {
         async let forecast = WeatherService.forecast(for: place)
         async let airQuality = try? WeatherService.airQuality(for: place)
         async let models = try? WeatherService.modelComparison(for: place)
+        async let sourceReadings = SourcesService.fetchAll(for: place)
 
         do {
             let s = try await forecast
@@ -52,6 +55,8 @@ final class PlaceWeatherModel {
         }
         if let a = await airQuality { air = a }
         if let m = await models { comparison = m }
+        let readings = await sourceReadings
+        if !readings.isEmpty { sources = readings }
     }
 }
 

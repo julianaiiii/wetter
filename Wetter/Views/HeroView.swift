@@ -12,6 +12,7 @@ struct HeroView: View {
     let snapshot: WeatherSnapshot
     let air: AirQuality?
     @Binding var scrubIndex: Int?
+    var onTemperatureTap: () -> Void = {}
 
     private var hours: [HourPoint] { Array(snapshot.upcomingHours.prefix(25)) }
 
@@ -46,6 +47,10 @@ struct HeroView: View {
                 .contentTransition(.numericText(value: temp))
                 .padding(.leading, 30)
                 .padding(.top, 16)
+                .contentShape(Rectangle())
+                .onTapGesture { onTemperatureTap() }
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHint("Zeigt die Temperatur aller Quellen")
 
             Text(WeatherCode(h?.code ?? c.code).description)
                 .font(.title3.weight(.medium))

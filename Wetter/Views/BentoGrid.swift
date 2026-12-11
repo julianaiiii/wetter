@@ -41,11 +41,18 @@ struct BentoGrid: View {
     let snapshot: WeatherSnapshot
     let air: AirQuality?
     let comparison: ModelComparison?
+    var sources: [SourceReading] = []
+    var onSourcesTap: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Details")
             Grid(horizontalSpacing: 10, verticalSpacing: 10) {
+                if !sources.isEmpty {
+                    GridRow {
+                        sourcesTile.gridCellColumns(3)
+                    }
+                }
                 GridRow {
                     firstTile.gridCellColumns(2)
                     uvTile
@@ -64,6 +71,20 @@ struct BentoGrid: View {
     }
 
     // MARK: Kacheln
+
+    private var sourcesTile: some View {
+        let temps = sources.map(\.temperature)
+        let lo = temps.min() ?? 0
+        let hi = temps.max() ?? 0
+        let station = sources.first { $0.kind == .station }
+        let value = lo.int == hi.int ? lo.deg : "\(lo.deg) bis \(hi.deg)"
+        let caption = station.map { "Gemessen \($0.temperature.dec(1))° · \($0.detail)" }
+            ?? "\(sources.count) Quellen im Vergleich"
+        return Button(action: onSourcesTap) {
+            BentoTile(title: "\(sources.count) Quellen", value: value, caption: caption, valueSize: 22)
+        }
+        .buttonStyle(.plain)
+    }
 
     @ViewBuilder
     private var firstTile: some View {
