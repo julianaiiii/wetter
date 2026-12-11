@@ -5,6 +5,8 @@ struct TimelineScrubber: View {
     let hours: [HourPoint]
     let fmt: Fmt
     @Binding var selection: Int?
+    /// true, solange der Finger auf dem Verlauf liegt (sperrt das Scrollen)
+    @Binding var isDragging: Bool
 
     private struct Geometry {
         let size: CGSize
@@ -47,11 +49,14 @@ struct TimelineScrubber: View {
             .highPriorityGesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        if !isDragging { isDragging = true }
                         let i = g.index(at: value.location.x)
                         if selection != i { selection = i }
                     }
                     .onEnded { _ in
-                        withAnimation(.smooth(duration: 0.4)) { selection = nil }
+                        isDragging = false
+                        // Ganz links losgelassen = zurück zu „Jetzt“
+                        if selection == 0 { selection = nil }
                     }
             )
         }
@@ -92,8 +97,9 @@ struct TimelineScrubber: View {
                                          endPoint: CGPoint(x: pts[pts.count - 1].x, y: 0)),
                    style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
 
-        // Temperaturen alle 3 Stunden
-        for i in stride(from: 3, to: hours.count - 1, by: 3) {
+        // Temperaturen alle 3 Stunden (nicht direkt am Griff)
+        let selected = selection ?? 0
+        for i in stride(from: 3, to: hours.count - 1, by: 3) where abs(i - selected) > 1 {
             let label = Text(hours[i].temperature.deg)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(Color.white.opacity(0.85))

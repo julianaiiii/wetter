@@ -12,6 +12,8 @@ final class PlaceWeatherModel {
     var isLoading = false
     /// Gewählte Stunde im Tagesverlauf (nil = jetzt)
     var scrubIndex: Int?
+    /// Finger liegt gerade auf dem Tagesverlauf
+    var isDragging = false
 
     /// Erster Ort in der Liste – steuert die Regen-Live-Aktivität.
     @ObservationIgnored var isPrimary = false

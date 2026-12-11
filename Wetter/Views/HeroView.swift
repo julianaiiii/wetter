@@ -11,6 +11,7 @@ struct HeroView: View {
     let place: Place
     let snapshot: WeatherSnapshot
     @Binding var scrubIndex: Int?
+    @Binding var isDragging: Bool
     var onTemperatureTap: () -> Void = {}
 
     private var hours: [HourPoint] { Array(snapshot.upcomingHours.prefix(25)) }
@@ -59,7 +60,22 @@ struct HeroView: View {
 
             Spacer(minLength: 12)
 
-            TimelineScrubber(hours: hours, fmt: fmt, selection: $scrubIndex)
+            if h != nil {
+                Button {
+                    withAnimation(.smooth(duration: 0.4)) { scrubIndex = nil }
+                } label: {
+                    Label("Jetzt", systemImage: "arrow.uturn.backward")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Color.white.opacity(0.15), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                .padding(.bottom, 12)
+            }
+
+            TimelineScrubber(hours: hours, fmt: fmt, selection: $scrubIndex, isDragging: $isDragging)
                 .frame(height: 150)
                 .padding(.horizontal, 16)
 

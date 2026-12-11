@@ -8,7 +8,7 @@ struct PlaceWeatherView: View {
         ScrollView {
             if let snapshot = model.snapshot {
                 VStack(spacing: 0) {
-                    HeroView(place: model.place, snapshot: snapshot, scrubIndex: $model.scrubIndex,
+                    HeroView(place: model.place, snapshot: snapshot, scrubIndex: $model.scrubIndex, isDragging: $model.isDragging,
                              onTemperatureTap: { showSources = true })
                         .containerRelativeFrame(.vertical)
                     DaysList(snapshot: snapshot)
@@ -34,7 +34,7 @@ struct PlaceWeatherView: View {
             }
         }
         .scrollIndicators(.hidden)
-        .scrollDisabled(model.scrubIndex != nil)
+        .scrollDisabled(model.isDragging)
         .refreshable { await model.load() }
         .task { await model.loadIfNeeded() }
         .foregroundStyle(.white)
