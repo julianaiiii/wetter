@@ -1,0 +1,47 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class PlaceWeatherModel {
+    let place: Place
+    var snapshot: WeatherSnapshot?
+    var air: AirQuality?
+    var comparison: ModelComparison?
+    var errorMessage: String?
+    var isLoading = false
+
+    @ObservationIgnored private var lastLoad: Date?
+
+    init(place: Place) {
+        self.place = place
+    }
+
+    func loadIfNeeded() async {
+        if let last = lastLoad, snapshot != nil, Date().timeIntervalSince(last) < 10 * 60 { return }
+        await load()
+    }
+
+    func load() async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+
+        let place = self.place
+        async let forecast = WeatherService.forecast(for: place)
+        async let airQuality = try? WeatherService.airQuality(for: place)
+        async let models = try? WeatherService.modelComparison(for: place)
+
+        do {
+            snapshot = try await forecast
+            errorMessage = nil
+            lastLoad = Date()
+        } catch {
+            if snapshot == nil {
+                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
+        if let a = await airQuality { air = a }
+        if let m = await models { comparison = m }
+    }
+}
