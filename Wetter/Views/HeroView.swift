@@ -113,7 +113,9 @@ struct HeroView: View {
         if let h {
             return [
                 Stat(value: h.apparent.deg, label: "Gefühlt"),
-                Stat(value: "\(h.precipProbability.int) %", label: "Regen"),
+                h.snowfall > 0
+                    ? Stat(value: "\(h.snowfall.dec()) cm", label: "Schnee")
+                    : Stat(value: "\(h.precipProbability.int) %", label: "Regen"),
                 Stat(value: "\(h.windSpeed.int) km/h", label: "Wind"),
             ]
         }
@@ -125,20 +127,27 @@ struct HeroView: View {
         ]
     }
 
+    /// Art des Niederschlags um eine bestimmte Zeit
+    private func kind(at date: Date) -> String {
+        let near = hours.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+        return (near?.isSnow ?? false) ? "Schnee" : "Regen"
+    }
+
     private func rainStat() -> Stat {
         let fmt = snapshot.fmt
         let nc = snapshot.upcomingNowcast
         if (nc.first?.precipitation ?? 0) >= 0.1 || snapshot.current.precipitation >= 0.1 {
+            let k = WeatherCode(snapshot.current.code).isSnow ? "Schnee" : kind(at: Date())
             if let dry = nc.dropFirst().first(where: { $0.precipitation < 0.05 }) {
-                return Stat(value: fmt.time(dry.date), label: "Regen bis")
+                return Stat(value: fmt.time(dry.date), label: "\(k) bis")
             }
-            return Stat(value: "Jetzt", label: "Regen")
+            return Stat(value: "Jetzt", label: k)
         }
         if let wet = nc.first(where: { $0.precipitation >= 0.1 }) {
-            return Stat(value: fmt.time(wet.date), label: "Regen ab")
+            return Stat(value: fmt.time(wet.date), label: "\(kind(at: wet.date)) ab")
         }
         if let wet = hours.first(where: SummaryEngine.isWet) {
-            return Stat(value: fmt.hourShort(wet.date) + " Uhr", label: "Regen ab")
+            return Stat(value: fmt.hourShort(wet.date) + " Uhr", label: wet.isSnow ? "Schnee ab" : "Regen ab")
         }
         return Stat(value: "Trocken", label: "24 Std.")
     }

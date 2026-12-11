@@ -6,8 +6,21 @@ enum SummaryEngine {
         h.precipitation >= 0.1 || h.precipProbability >= 60
     }
 
-    private static func noun(_ h: HourPoint) -> String { h.snowfall > 0 ? "Schnee" : "Regen" }
-    private static func verb(_ h: HourPoint) -> String { h.snowfall > 0 ? "schneit es" : "regnet es" }
+    private static func noun(_ h: HourPoint) -> String { h.isSnow ? "Schnee" : "Regen" }
+    private static func verb(_ h: HourPoint) -> String { h.isSnow ? "schneit es" : "regnet es" }
+
+    /// "Etwa 3 cm Neuschnee ab 15 Uhr." – nil, wenn in den nächsten 24 Stunden kein Schnee fällt.
+    static func snowSentence(_ s: WeatherSnapshot) -> String? {
+        let hours = Array(s.upcomingHours.prefix(25))
+        let snowy = hours.filter { $0.snowfall > 0 }
+        let total = snowy.map(\.snowfall).reduce(0, +)
+        guard let first = snowy.first, total >= 0.2 else { return nil }
+        let amount = total < 1 ? "Etwas Neuschnee" : "Etwa \(total.int) cm Neuschnee"
+        if first.date <= (hours.first?.date ?? Date()) {
+            return "\(amount) in den nächsten 24 Stunden."
+        }
+        return "\(amount) ab \(s.fmt.hour(first.date))."
+    }
 
     // MARK: Jetzt
 
@@ -42,7 +55,9 @@ enum SummaryEngine {
         }
 
         var second: String?
-        if let storm = hours.first(where: { $0.code >= 95 }) {
+        if let snow = snowSentence(s) {
+            second = snow
+        } else if let storm = hours.first(where: { $0.code >= 95 }) {
             second = "Gewitter ab \(fmt.hour(storm.date))."
         } else if let gust = hours.max(by: { $0.windGusts < $1.windGusts }), gust.windGusts >= 60 {
             second = "Sturmböen bis \(gust.windGusts.int) km/h."

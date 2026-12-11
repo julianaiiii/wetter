@@ -61,10 +61,17 @@ struct DaysList: View {
                             .frame(width: 52, alignment: .leading)
                         WeatherIcon(code: day.code, size: 20)
                             .frame(width: 28)
-                        Text(day.precipProbMax >= 20 ? "\(day.precipProbMax.int) %" : "")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(.cyan)
-                            .frame(width: 38, alignment: .leading)
+                        Group {
+                            if day.snowSum >= 0.1 {
+                                Text(day.snowSum < 1 ? "<1 cm" : "\(day.snowSum.int) cm")
+                                    .foregroundStyle(.white.opacity(0.9))
+                            } else {
+                                Text(day.precipProbMax >= 20 ? "\(day.precipProbMax.int) %" : "")
+                                    .foregroundStyle(.cyan)
+                            }
+                        }
+                        .font(.caption.weight(.bold))
+                        .frame(width: 42, alignment: .leading)
                         Text(day.tMin.deg)
                             .foregroundStyle(.white.opacity(0.5))
                             .frame(width: 34, alignment: .trailing)

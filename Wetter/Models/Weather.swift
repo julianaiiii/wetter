@@ -51,6 +51,8 @@ struct DayPoint: Identifiable {
     let precipSum: Double
     let precipProbMax: Double
     let precipHours: Double
+    /// Neuschnee in cm
+    let snowSum: Double
     let windMax: Double
     let gustMax: Double
     let windDirection: Double
@@ -113,4 +115,9 @@ extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
     }
+}
+
+extension HourPoint {
+    /// Fällt in dieser Stunde Schnee?
+    var isSnow: Bool { snowfall > 0 || WeatherCode(code).isSnow }
 }

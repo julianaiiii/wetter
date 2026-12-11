@@ -91,7 +91,7 @@ enum WeatherService {
         var params = coords(place)
         params["current"] = "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m"
         params["hourly"] = "temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,uv_index,is_day,relative_humidity_2m,dew_point_2m,visibility,cloud_cover,pressure_msl"
-        params["daily"] = "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,precipitation_probability_max,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant"
+        params["daily"] = "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,uv_index_max,precipitation_sum,snowfall_sum,precipitation_probability_max,precipitation_hours,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant"
         params["minutely_15"] = "precipitation"
         params["forecast_minutely_15"] = "12"
         params["past_minutely_15"] = "1"
@@ -171,6 +171,7 @@ enum WeatherService {
                 precipSum: d.at("precipitation_sum", i) ?? 0,
                 precipProbMax: d.at("precipitation_probability_max", i) ?? 0,
                 precipHours: d.at("precipitation_hours", i) ?? 0,
+                snowSum: d.at("snowfall_sum", i) ?? 0,
                 windMax: d.at("wind_speed_10m_max", i) ?? 0,
                 gustMax: d.at("wind_gusts_10m_max", i) ?? 0,
                 windDirection: d.at("wind_direction_10m_dominant", i) ?? 0

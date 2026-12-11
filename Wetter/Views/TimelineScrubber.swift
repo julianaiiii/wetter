@@ -73,8 +73,9 @@ struct TimelineScrubber: View {
         for (i, h) in hours.enumerated() where h.precipProbability >= 5 {
             let height = max(2, CGFloat(h.precipProbability / 100) * g.barMax)
             let rect = CGRect(x: g.x(i) - 3.5, y: g.barsBottom - height, width: 7, height: height)
+            let base: Color = h.snowfall > 0 ? .white : .cyan
             ctx.fill(Path(roundedRect: rect, cornerRadius: 2),
-                     with: .color(Color.cyan.opacity(0.35 + h.precipProbability / 160)))
+                     with: .color(base.opacity(0.35 + h.precipProbability / 160)))
         }
 
         // Temperaturkurve (geglättet)
