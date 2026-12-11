@@ -8,13 +8,12 @@ struct PlaceWeatherView: View {
         ScrollView {
             if let snapshot = model.snapshot {
                 VStack(spacing: 0) {
-                    HeroView(place: model.place, snapshot: snapshot, air: model.air, scrubIndex: $model.scrubIndex,
+                    HeroView(place: model.place, snapshot: snapshot, scrubIndex: $model.scrubIndex,
                              onTemperatureTap: { showSources = true })
                         .containerRelativeFrame(.vertical)
                     DaysList(snapshot: snapshot)
                         .padding(.horizontal, 16)
-                    BentoGrid(snapshot: snapshot, air: model.air, comparison: model.comparison,
-                              sources: model.sources, onSourcesTap: { showSources = true })
+                    BentoGrid(snapshot: snapshot, sources: model.sources, onSourcesTap: { showSources = true })
                         .padding(.horizontal, 16)
                     Text("Daten: Open-Meteo")
                         .font(.caption2)

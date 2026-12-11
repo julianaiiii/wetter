@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 enum WeatherError: LocalizedError {
     case server(String)
@@ -46,14 +45,6 @@ private struct ForecastResponse: Decodable {
     let hourly: SeriesDict
     let daily: SeriesDict
     let minutely_15: SeriesDict?
-}
-
-private struct AirResponse: Decodable {
-    let current: NumberDict
-}
-
-private struct ModelResponse: Decodable {
-    let daily: SeriesDict
 }
 
 private struct GeoResponse: Decodable {
@@ -196,60 +187,6 @@ enum WeatherService {
 
         guard !hours.isEmpty, !days.isEmpty else { throw WeatherError.noData }
         return WeatherSnapshot(timeZone: tz, current: current, hours: hours, days: days, nowcast: nowcast)
-    }
-
-    // MARK: Luftqualität & Pollen
-
-    static func airQuality(for place: Place) async throws -> AirQuality {
-        var params = coords(place)
-        params["current"] = "european_aqi,us_aqi,pm10,pm2_5,nitrogen_dioxide,ozone,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen"
-        params["timezone"] = "auto"
-        params["timeformat"] = "unixtime"
-        let r: AirResponse = try await get("https://air-quality-api.open-meteo.com/v1/air-quality", params)
-        let c = r.current
-        let pollenNames: [(String, String)] = [
-            ("grass_pollen", "Gräser"), ("birch_pollen", "Birke"), ("alder_pollen", "Erle"),
-            ("mugwort_pollen", "Beifuß"), ("ragweed_pollen", "Ambrosia"), ("olive_pollen", "Olive"),
-        ]
-        let pollen = pollenNames.compactMap { key, name in c[key].map { Pollen(name: name, value: $0) } }
-        return AirQuality(
-            europeanAQI: c["european_aqi"], usAQI: c["us_aqi"],
-            pm25: c["pm2_5"], pm10: c["pm10"], no2: c["nitrogen_dioxide"], ozone: c["ozone"],
-            pollen: pollen
-        )
-    }
-
-    // MARK: Modellvergleich
-
-    static let comparedModels: [(id: String, name: String, color: Color)] = [
-        ("ecmwf_ifs025", "ECMWF", .orange),
-        ("icon_seamless", "ICON (DWD)", .cyan),
-        ("gfs_seamless", "GFS (USA)", .pink),
-        ("meteofrance_seamless", "Météo-France", .mint),
-        ("ukmo_seamless", "UK Met Office", .purple),
-    ]
-
-    static func modelComparison(for place: Place) async throws -> ModelComparison {
-        var params = coords(place)
-        params["daily"] = "temperature_2m_max,temperature_2m_min,precipitation_sum"
-        params["models"] = comparedModels.map(\.id).joined(separator: ",")
-        params["forecast_days"] = "7"
-        params["timezone"] = "auto"
-        params["timeformat"] = "unixtime"
-        let r: ModelResponse = try await get("https://api.open-meteo.com/v1/forecast", params)
-        let days = (r.daily.values["time"] ?? []).compactMap { $0 }.map { Date(timeIntervalSince1970: $0) }
-        let models: [ModelForecast] = comparedModels.compactMap { m in
-            let tMax = r.daily.values["temperature_2m_max_\(m.id)"] ?? []
-            guard tMax.contains(where: { $0 != nil }) else { return nil }
-            return ModelForecast(
-                id: m.id, name: m.name, color: m.color,
-                tMax: tMax,
-                tMin: r.daily.values["temperature_2m_min_\(m.id)"] ?? [],
-                precip: r.daily.values["precipitation_sum_\(m.id)"] ?? []
-            )
-        }
-        guard models.count >= 2 else { throw WeatherError.noData }
-        return ModelComparison(days: days, models: models)
     }
 
     // MARK: Ortssuche

@@ -44,7 +44,7 @@ struct DaysList: View {
     @State private var selectedDay: DayPoint?
 
     var body: some View {
-        let days = Array(snapshot.upcomingDays.prefix(10))
+        let days = Array(snapshot.upcomingDays.prefix(7))
         let lo = days.map(\.tMin).min() ?? 0
         let hi = days.map(\.tMax).max() ?? 20
         VStack(alignment: .leading, spacing: 0) {

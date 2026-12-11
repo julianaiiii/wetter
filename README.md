@@ -1,27 +1,16 @@
 # Weathery
 
-Eine iOS-Wetter-App (SwiftUI, iOS 17+), die mehr kann als Apple Wetter. Die IPA wird automatisch mit **GitHub Actions** gebaut.
+Eine schlichte iOS-Wetter-App (SwiftUI, iOS 17+). Die IPA wird automatisch mit **GitHub Actions** gebaut.
 
-## Was sie besser macht als Apple Wetter
+## Funktionen
 
-| Funktion | Apple Wetter | Diese App |
-|---|---|---|
-| Niederschlag in 15-Minuten-Schritten | nur in einigen Ländern | weltweit, mit Diagramm und Zeitangabe („Regen beginnt in ca. 25 Min.“) |
-| **Vergleich mit gestern** | – | „Heute 4° wärmer als gestern“ |
-| **Vergleich von 5 Wettermodellen** (ECMWF, ICON, GFS, Météo-France, UKMO) | – | Diagramm und Vorhersagesicherheit pro Tag |
-| Vorhersage | 10 Tage | **16 Tage** |
-| Interaktive 48-Stunden-Diagramme | eingeschränkt | Temperatur/gefühlt, Regen, Wind/Böen, UV – zum Antippen und Ziehen |
-| **Smarte Hinweise** | – | beste Zeit für draußen, Frostwarnung, Sturmböen, UV-Spitze, Gewitter |
-| **Was soll ich anziehen?** | – | Kleidungsempfehlung für die nächsten 12 Stunden |
-| Pollenflug | – | Gräser, Birke, Erle, Beifuß, Ambrosia, Olive (Europa) |
-| Luftdruck-Trend | nur Wert | steigend/fallend, mit Deutung |
-| Tageslicht | – | Änderung der Tageslänge gegenüber gestern |
-| Mond | Phase | Phase, Beleuchtung, nächster Voll- und Neumond |
-| Tagesdetails | ja | Diagramm, Stundentabelle, 10 Kennzahlen |
+- **Tagesverlauf zum Ziehen:** Finger über den 24-Stunden-Verlauf ziehen – Temperatur, Wetter und Hintergrund zeigen die gewählte Stunde.
+- **Ein Satz statt vieler Karten:** z. B. „Trocken bis 18:30, danach Regen bis etwa 0 Uhr.“
+- **Regen-Countdown** als Live-Aktivität auf dem Sperrbildschirm und in der Dynamic Island.
+- **Mehrere Quellen:** DWD-Messstation, MET Norway und 7 Wettermodelle im Vergleich (Temperatur antippen).
+- Nächste 7 Tage, Sonnenzeiten, UV-Index, mehrere Orte.
 
-Außerdem: animierte Hintergründe (Regen, Schnee, Sterne, Wolken, Blitze), mehrere gespeicherte Orte zum Wischen, Uhrzeiten in der Ortszeit des jeweiligen Ortes.
-
-Wetterdaten: [Open-Meteo](https://open-meteo.com), kostenlos und ohne API-Key (CC BY 4.0).
+Wetterdaten: [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [Bright Sky](https://brightsky.dev) (DWD), [MET Norway](https://api.met.no).
 
 ## IPA herunterladen
 
@@ -51,9 +40,9 @@ Danach wird `Wetter.app` in `Payload/` gepackt und als `Weathery.ipa` gezippt.
 ```
 Wetter/
   App/        App-Einstieg, AppModel (Orte, Standort), PlaceWeatherModel (Laden je Ort)
-  Models/     Datentypen (Vorhersage, Luftqualität, Modellvergleich)
-  Services/   Open-Meteo-API, Standortbestimmung
-  Util/       Wettercodes, Formatierung, Hinweise, Kleidung, Mondphase
+  Models/     Datentypen (Vorhersage, Quellen)
+  Services/   Open-Meteo, Quellenvergleich, Standortbestimmung
+  Util/       Wettercodes, Formatierung, Zusammenfassung
   Views/      Alle SwiftUI-Ansichten und Karten
 project.yml   XcodeGen-Projektdefinition
 ```

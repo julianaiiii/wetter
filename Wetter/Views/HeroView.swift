@@ -10,7 +10,6 @@ private struct Stat: Identifiable {
 struct HeroView: View {
     let place: Place
     let snapshot: WeatherSnapshot
-    let air: AirQuality?
     @Binding var scrubIndex: Int?
     var onTemperatureTap: () -> Void = {}
 
@@ -28,19 +27,13 @@ struct HeroView: View {
         let temp = h?.temperature ?? c.temperature
 
         VStack(spacing: 0) {
-            VStack(spacing: 3) {
-                HStack(spacing: 6) {
+            HStack(spacing: 6) {
                     if place.isCurrentLocation {
                         Image(systemName: "location.fill").font(.system(size: 12))
                     }
                     Text(place.name).font(.headline)
-                }
-                Text(h.map { "\(fmt.weekdayLong($0.date)), \(fmt.time($0.date))" } ?? fmt.dayTitle(Date()))
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.65))
-                    .contentTransition(.numericText())
             }
-            .padding(.top, 12)
+            .padding(.top, 14)
 
             Text(temp.deg)
                 .font(.system(size: 128, weight: .thin))
@@ -52,14 +45,12 @@ struct HeroView: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Zeigt die Temperatur aller Quellen")
 
-            Text(WeatherCode(h?.code ?? c.code).description)
-                .font(.title3.weight(.medium))
             Text(subline(h))
-                .foregroundStyle(.white.opacity(0.7))
-                .padding(.top, 3)
+                .font(.title3.weight(.medium))
 
             Text(h != nil ? SummaryEngine.at(scrubIndex ?? 0, snapshot) : SummaryEngine.now(snapshot))
-                .font(.system(size: 19, weight: .medium))
+                .font(.system(size: 18))
+                .foregroundStyle(.white.opacity(0.9))
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .padding(.horizontal, 24)
@@ -92,33 +83,30 @@ struct HeroView: View {
         .animation(.snappy(duration: 0.25), value: scrubIndex)
     }
 
+    /// "Bedeckt  ↑ 7°  ↓ 1°" bzw. für eine gewählte Stunde "18:00 · Regen"
     private func subline(_ h: HourPoint?) -> String {
         if let h {
-            if h.precipitation >= 0.05 { return "\(h.precipitation.dec()) mm pro Stunde" }
-            return "\(h.precipProbability.int) % Regenrisiko"
+            return "\(snapshot.fmt.time(h.date)) · \(WeatherCode(h.code).description)"
         }
-        guard let today = snapshot.today else { return " " }
-        return "↑ \(today.tMax.deg)   ↓ \(today.tMin.deg)"
+        let condition = WeatherCode(snapshot.current.code).description
+        guard let today = snapshot.today else { return condition }
+        return "\(condition)   ↑ \(today.tMax.deg)  ↓ \(today.tMin.deg)"
     }
 
     private func stats(_ h: HourPoint?) -> [Stat] {
-        let c = snapshot.current
         if let h {
             return [
                 Stat(value: h.apparent.deg, label: "Gefühlt"),
                 Stat(value: "\(h.precipProbability.int) %", label: "Regen"),
                 Stat(value: "\(h.windSpeed.int) km/h", label: "Wind"),
-                Stat(value: "\(h.windGusts.int)", label: "Böen km/h"),
             ]
         }
-        var out = [Stat(value: c.apparent.deg, label: "Gefühlt"), rainStat()]
-        out.append(Stat(value: "\(c.windSpeed.int) km/h", label: "Wind"))
-        if let aqi = air?.europeanAQI {
-            out.append(Stat(value: "\(aqi.int)", label: "Luft"))
-        } else {
-            out.append(Stat(value: "\(c.humidity.int) %", label: "Feuchte"))
-        }
-        return out
+        let c = snapshot.current
+        return [
+            Stat(value: c.apparent.deg, label: "Gefühlt"),
+            rainStat(),
+            Stat(value: "\(c.windSpeed.int) km/h", label: "Wind"),
+        ]
     }
 
     private func rainStat() -> Stat {

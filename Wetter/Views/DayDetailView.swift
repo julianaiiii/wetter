@@ -28,7 +28,6 @@ struct DayDetailView: View {
                 VStack(spacing: 14) {
                     summary
                     chartCard
-                    if !hours.isEmpty { hourlyTable }
                     statsGrid
                 }
                 .padding()
@@ -49,15 +48,11 @@ struct DayDetailView: View {
             WeatherIcon(code: day.code, size: 50)
             VStack(alignment: .leading, spacing: 4) {
                 Text(WeatherCode(day.code).description).font(.title2.weight(.semibold))
-                Text("H: \(day.tMax.deg)  T: \(day.tMin.deg)").font(.headline)
-                Text("Gefühlt \(day.feelsMin.deg) bis \(day.feelsMax.deg)")
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.7))
+                Text("↑ \(day.tMax.deg)  ↓ \(day.tMin.deg)").font(.headline).foregroundStyle(.white.opacity(0.8))
             }
             Spacer()
         }
-        .padding(14)
-        .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.vertical, 8)
     }
 
     private var selected: HourPoint? {
@@ -70,7 +65,7 @@ struct DayDetailView: View {
         let lo = (temps.min() ?? 0) - 3
         let hi = (temps.max() ?? 10) + 3
         let sel = selected
-        return Card("Temperatur & Regen") {
+        return Card {
             if let s = sel {
                 Text("\(snapshot.fmt.hour(s.date)) · \(s.temperature.deg) · \(s.precipProbability.int) % Regen")
                     .font(.subheadline.weight(.medium))
@@ -100,52 +95,24 @@ struct DayDetailView: View {
         }
     }
 
-    private var hourlyTable: some View {
-        Card("Stündlich") {
-            ScrollView(.horizontal) {
-                HStack(spacing: 4) {
-                    ForEach(hours) { h in
-                        VStack(spacing: 6) {
-                            Text(snapshot.fmt.hourShort(h.date)).font(.subheadline.weight(.semibold))
-                            WeatherIcon(code: h.code, isDay: h.isDay, size: 20)
-                            Text(h.temperature.deg).font(.headline)
-                            Text("\(h.precipProbability.int) %").font(.caption2).foregroundStyle(.cyan)
-                        }
-                        .frame(width: 44)
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-        }
-    }
-
     private var statsGrid: some View {
-        let moon = MoonInfo.at(day.date.addingTimeInterval(12 * 3600))
         let items: [StatItem] = [
-            StatItem("drop.fill", "Niederschlag", "\(day.precipSum.dec()) mm"),
-            StatItem("umbrella.fill", "Regenwahrsch.", "\(day.precipProbMax.int) %"),
-            StatItem("hourglass", "Regenstunden", "\(day.precipHours.int) Std."),
-            StatItem("sun.max.fill", "UV-Index max.", "\(day.uvMax.dec()) · \(uvCategory(day.uvMax))"),
-            StatItem("wind", "Wind max.", "\(day.windMax.int) km/h \(compassText(day.windDirection))"),
-            StatItem("tornado", "Böen max.", "\(day.gustMax.int) km/h"),
-            StatItem("sunrise.fill", "Sonnenaufgang", snapshot.fmt.time(day.sunrise)),
-            StatItem("sunset.fill", "Sonnenuntergang", snapshot.fmt.time(day.sunset)),
-            StatItem("sun.horizon.fill", "Tageslicht", durationText(day.daylight)),
-            StatItem(moon.symbol, "Mond", moon.name),
+            StatItem("", "Regen", "\(day.precipSum.dec()) mm"),
+            StatItem("", "Regenrisiko", "\(day.precipProbMax.int) %"),
+            StatItem("", "Wind", "\(day.windMax.int) km/h"),
+            StatItem("", "UV", "\(day.uvMax.int)"),
         ]
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 6) {
                     Text(item.title)
-                        .font(.footnote.weight(.medium))
-                        .foregroundStyle(.white.opacity(0.55))
-                    Text(item.value).font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.5))
+                    Text(item.value).font(.title3.weight(.medium))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .padding(14)
+                .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
         }
     }

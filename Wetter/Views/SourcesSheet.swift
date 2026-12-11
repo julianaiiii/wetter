@@ -19,9 +19,6 @@ struct SourcesSheet: View {
                         ProgressView().padding(.top, 80)
                     } else {
                         summary
-                        SourcesStrip(sources: sources)
-                            .frame(height: 44)
-                            .padding(.horizontal, 4)
                         list
                     }
                 }
@@ -39,12 +36,10 @@ struct SourcesSheet: View {
     }
 
     private var summary: some View {
-        let temps = sources.map(\.temperature)
-        let spread = (temps.max() ?? 0) - (temps.min() ?? 0)
         return VStack(spacing: 4) {
             Text("\(average.dec(1))°")
                 .font(.system(size: 64, weight: .thin))
-            Text("Durchschnitt aus \(sources.count) Quellen · Spanne \(spread.dec(1))°")
+            Text("Durchschnitt aus \(sources.count) Quellen")
                 .font(.subheadline)
                 .foregroundStyle(.white.opacity(0.65))
         }
@@ -78,40 +73,3 @@ struct SourcesSheet: View {
     }
 }
 
-/// Alle Quellen als Punkte auf einer Temperaturachse.
-private struct SourcesStrip: View {
-    let sources: [SourceReading]
-
-    var body: some View {
-        let temps = sources.map(\.temperature)
-        let lo = floor((temps.min() ?? 0) - 0.5)
-        let hi = ceil((temps.max() ?? 1) + 0.5)
-        GeometryReader { geo in
-            let w = geo.size.width
-            let x = { (t: Double) in CGFloat((t - lo) / max(hi - lo, 0.1)) * w }
-            ZStack(alignment: .topLeading) {
-                Capsule()
-                    .fill(LinearGradient(colors: TempColor.gradient(from: lo, to: hi),
-                                         startPoint: .leading, endPoint: .trailing))
-                    .opacity(0.5)
-                    .frame(height: 4)
-                    .offset(y: 10)
-                ForEach(sources) { s in
-                    Circle()
-                        .fill(s.kind == .station ? Color.cyan : Color.white)
-                        .frame(width: s.kind == .model ? 10 : 14, height: s.kind == .model ? 10 : 14)
-                        .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 1))
-                        .offset(x: x(s.temperature) - (s.kind == .model ? 5 : 7),
-                                y: s.kind == .model ? 7 : 5)
-                }
-                Text("\(lo.int)°")
-                    .font(.caption2).foregroundStyle(.white.opacity(0.55))
-                    .offset(y: 28)
-                Text("\(hi.int)°")
-                    .font(.caption2).foregroundStyle(.white.opacity(0.55))
-                    .frame(width: w, alignment: .trailing)
-                    .offset(y: 28)
-            }
-        }
-    }
-}

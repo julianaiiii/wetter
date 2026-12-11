@@ -20,27 +20,7 @@ struct Card<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.08), lineWidth: 0.5))
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
-/// Dünner Balken mit Farbverlauf und Markierung (UV, Luftqualität)
-struct GradientMeter: View {
-    let fraction: Double
-    let colors: [Color]
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
-                Circle()
-                    .fill(.white)
-                    .frame(width: 6, height: 6)
-                    .shadow(color: .black.opacity(0.3), radius: 1)
-                    .offset(x: max(0, min(1, fraction)) * (geo.size.width - 6))
-            }
-        }
-        .frame(height: 4)
-    }
-}
