@@ -53,7 +53,7 @@ struct WeatherContent: View {
     let comparison: ModelComparison?
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             HeaderView(place: place, snapshot: snapshot)
                 .padding(.top, 30)
                 .padding(.bottom, 16)
@@ -70,19 +70,15 @@ struct WeatherContent: View {
             }
             DetailsGrid(snapshot: snapshot)
             SunMoonCard(snapshot: snapshot)
-            ClothingCard(items: ClothingAdvisor.advice(snapshot))
             footer
         }
     }
 
     private var footer: some View {
-        VStack(spacing: 4) {
-            Text("Wetterdaten: Open-Meteo.com (CC BY 4.0)")
-            Text("Aktualisiert um \(snapshot.fetched.formatted(date: .omitted, time: .shortened)) · Ortszeit \(snapshot.fmt.time(Date()))")
-        }
-        .font(.caption2)
-        .foregroundStyle(.white.opacity(0.5))
-        .padding(.top, 6)
+        Text("Daten: Open-Meteo")
+            .font(.caption2)
+            .foregroundStyle(.white.opacity(0.4))
+            .padding(.top, 4)
     }
 }
 
@@ -92,37 +88,30 @@ struct HeaderView: View {
 
     var body: some View {
         let c = snapshot.current
-        VStack(spacing: 2) {
+        VStack(spacing: 0) {
             HStack(spacing: 6) {
                 if place.isCurrentLocation {
-                    Image(systemName: "location.fill").font(.footnote)
+                    Image(systemName: "location.fill").font(.system(size: 14))
                 }
-                Text(place.name).font(.system(size: 34, weight: .regular))
+                Text(place.name)
+                    .font(.system(size: 30, weight: .medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             }
-            if place.isCurrentLocation {
-                Text("MEIN STANDORT").font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.7))
-            }
             Text(c.temperature.deg)
-                .font(.system(size: 100, weight: .thin))
+                .font(.system(size: 104, weight: .thin))
                 .contentTransition(.numericText())
-                .padding(.leading, 24)
-            HStack(spacing: 6) {
-                WeatherIcon(code: c.code, isDay: c.isDay, size: 20)
-                Text(WeatherCode(c.code).description)
-            }
-            .font(.title3.weight(.medium))
+                .padding(.leading, 26)
+            Text(WeatherCode(c.code).description)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
             if let today = snapshot.today {
-                Text("H: \(today.tMax.deg)  T: \(today.tMin.deg)")
-                    .font(.title3.weight(.medium))
+                Text("↑ \(today.tMax.deg)   ↓ \(today.tMin.deg)")
+                    .font(.title3)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.top, 2)
             }
-            Text("Gefühlt \(c.apparent.deg) · Wind \(c.windSpeed.int) km/h \(compassText(c.windDirection))")
-                .font(.subheadline)
-                .foregroundStyle(.white.opacity(0.75))
-                .padding(.top, 2)
         }
-        .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
     }
 }
 
@@ -131,37 +120,18 @@ struct InsightsCard: View {
 
     var body: some View {
         if !insights.isEmpty {
-            Card("Auf einen Blick", icon: "sparkles") {
-                VStack(alignment: .leading, spacing: 10) {
+            Card {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(insights) { i in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        HStack(spacing: 12) {
                             Image(systemName: i.icon)
+                                .font(.system(size: 15, weight: .semibold))
                                 .foregroundStyle(i.tint)
-                                .frame(width: 22)
+                                .frame(width: 20)
                             Text(i.text)
-                                .font(.subheadline)
-                                .fixedSize(horizontal: false, vertical: true)
+                                .font(.callout.weight(.medium))
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-struct ClothingCard: View {
-    let items: [String]
-
-    var body: some View {
-        if !items.isEmpty {
-            Card("Was soll ich anziehen?", icon: "tshirt.fill") {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(items, id: \.self) { item in
-                        Text(item).font(.subheadline)
-                    }
-                    Text("Basierend auf der gefühlten Temperatur der nächsten 12 Stunden.")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.55))
                 }
             }
         }

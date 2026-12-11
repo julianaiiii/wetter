@@ -44,7 +44,7 @@ struct DayDetailView: View {
             Spacer()
         }
         .padding(14)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     private var selected: HourPoint? {
@@ -57,7 +57,7 @@ struct DayDetailView: View {
         let lo = (temps.min() ?? 0) - 3
         let hi = (temps.max() ?? 10) + 3
         let sel = selected
-        return Card("Temperatur & Regen", icon: "chart.xyaxis.line") {
+        return Card("Temperatur & Regen") {
             if let s = sel {
                 Text("\(snapshot.fmt.hour(s.date)) · \(s.temperature.deg) · \(s.precipProbability.int) % Regen")
                     .font(.subheadline.weight(.medium))
@@ -84,14 +84,11 @@ struct DayDetailView: View {
             .chartXSelection(value: $selectedDate)
             .hourAxis(snapshot.fmt, every: 3)
             .frame(height: 200)
-            Text("Linie: Temperatur · Balken: Regenwahrscheinlichkeit")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.5))
         }
     }
 
     private var hourlyTable: some View {
-        Card("Stündlich", icon: "clock") {
+        Card("Stündlich") {
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     ForEach(hours) { h in
@@ -100,16 +97,12 @@ struct DayDetailView: View {
                             WeatherIcon(code: h.code, isDay: h.isDay, size: 20)
                             Text(h.temperature.deg).font(.headline)
                             Text("\(h.precipProbability.int) %").font(.caption2).foregroundStyle(.cyan)
-                            Text("\(h.windSpeed.int)").font(.caption2).foregroundStyle(.teal)
                         }
                         .frame(width: 44)
                     }
                 }
             }
             .scrollIndicators(.hidden)
-            Text("Zeile 4: Regenwahrscheinlichkeit · Zeile 5: Wind in km/h")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.5))
         }
     }
 
@@ -130,16 +123,16 @@ struct DayDetailView: View {
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(item.title.uppercased(), systemImage: item.icon)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.6))
+                    Text(item.title)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.55))
                     Text(item.value).font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }
         }
     }

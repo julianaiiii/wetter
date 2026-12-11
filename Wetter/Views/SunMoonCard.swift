@@ -4,58 +4,37 @@ struct SunMoonCard: View {
     let snapshot: WeatherSnapshot
 
     var body: some View {
-        Card("Sonne & Mond", icon: "sun.horizon.fill") {
+        Card("Sonne & Mond") {
             if let today = snapshot.today {
                 SunArc(sunrise: today.sunrise, sunset: today.sunset)
-                    .frame(height: 90)
+                    .frame(height: 70)
                 HStack {
-                    VStack(alignment: .leading) {
-                        Label(snapshot.fmt.time(today.sunrise), systemImage: "sunrise.fill")
-                        Text("Aufgang").font(.caption).foregroundStyle(.white.opacity(0.6))
-                    }
+                    timeLabel(snapshot.fmt.time(today.sunrise), icon: "sunrise.fill")
                     Spacer()
-                    VStack {
-                        Text(durationText(today.daylight)).font(.subheadline.weight(.semibold))
-                        Text(daylightChange).font(.caption).foregroundStyle(.white.opacity(0.7))
-                    }
+                    Text(durationText(today.daylight))
+                        .font(.footnote)
+                        .foregroundStyle(.white.opacity(0.6))
                     Spacer()
-                    VStack(alignment: .trailing) {
-                        Label(snapshot.fmt.time(today.sunset), systemImage: "sunset.fill")
-                        Text("Untergang").font(.caption).foregroundStyle(.white.opacity(0.6))
-                    }
+                    timeLabel(snapshot.fmt.time(today.sunset), icon: "sunset.fill")
                 }
-                .symbolRenderingMode(.multicolor)
-                .font(.headline)
             }
-            Divider().overlay(Color.white.opacity(0.15))
-            moon
+            let moon = MoonInfo.at(Date())
+            HStack(spacing: 10) {
+                Image(systemName: moon.symbol).font(.title3)
+                Text(moon.name).font(.subheadline.weight(.medium))
+                Spacer()
+                Text("\(Int((moon.illumination * 100).rounded())) %")
+                    .font(.subheadline)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            .padding(.top, 6)
         }
     }
 
-    private var daylightChange: String {
-        guard let t = snapshot.today, let y = snapshot.yesterday else { return "" }
-        let diff = t.daylight - y.daylight
-        let m = Int(abs(diff)) / 60
-        let s = Int(abs(diff)) % 60
-        return "\(diff >= 0 ? "+" : "–")\(m):\(String(format: "%02d", s)) Min. ggü. gestern"
-    }
-
-    private var moon: some View {
-        let now = Date()
-        let info = MoonInfo.at(now)
-        let full = info.next(targetPhase: 0.5, from: now)
-        let new = info.next(targetPhase: 0.0, from: now)
-        return HStack(spacing: 14) {
-            Image(systemName: info.symbol)
-                .font(.system(size: 44))
-                .foregroundStyle(.white)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(info.name).font(.headline)
-                Text("Beleuchtung \(Int((info.illumination * 100).rounded())) %").font(.subheadline)
-                Text("Vollmond: \(full.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "de_DE"))))  ·  Neumond: \(new.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "de_DE"))))")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
-            }
+    private func timeLabel(_ text: String, icon: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon).foregroundStyle(.white.opacity(0.6))
+            Text(text).font(.headline).monospacedDigit()
         }
     }
 }

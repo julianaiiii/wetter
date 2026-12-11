@@ -41,11 +41,11 @@ struct DailyCard: View {
         let days = snapshot.upcomingDays
         let lo = days.map(\.tMin).min() ?? 0
         let hi = days.map(\.tMax).max() ?? 20
-        Card("Vorhersage für \(days.count) Tage", icon: "calendar") {
+        Card("\(days.count) Tage") {
             VStack(spacing: 0) {
                 ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                     if index > 0 {
-                        Divider().overlay(Color.white.opacity(0.15))
+                        Divider().overlay(Color.white.opacity(0.08))
                     }
                     Button {
                         selectedDay = day

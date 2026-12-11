@@ -57,7 +57,7 @@ func durationText(_ seconds: Double) -> String {
     let total = Int(seconds.rounded())
     let h = total / 3600
     let m = (total % 3600) / 60
-    return "\(h) Std. \(m) Min."
+    return "\(h) h \(m) min"
 }
 
 func compassText(_ degrees: Double) -> String {

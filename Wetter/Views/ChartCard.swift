@@ -37,7 +37,7 @@ struct ChartCard: View {
     var body: some View {
         let hours = self.hours
         let sel = selected
-        Card("Verlauf · 48 Stunden", icon: "chart.xyaxis.line") {
+        Card("48 Stunden") {
             Picker("Messwert", selection: $metric) {
                 ForEach(ChartMetric.allCases) { m in
                     Text(m.rawValue).tag(m)
@@ -47,6 +47,7 @@ struct ChartCard: View {
 
             Text(headline(sel ?? hours.first, isSelection: sel != nil))
                 .font(.subheadline.weight(.medium))
+                .foregroundStyle(.white.opacity(0.85))
                 .monospacedDigit()
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -62,27 +63,22 @@ struct ChartCard: View {
                     UVChart(hours: hours, fmt: snapshot.fmt, selected: sel, selectedDate: $selectedDate)
                 }
             }
-            .frame(height: 190)
-
-            Text("Tippe und ziehe im Diagramm für Details.")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.5))
+            .frame(height: 180)
         }
     }
 
     private func headline(_ h: HourPoint?, isSelection: Bool) -> String {
         guard let h else { return " " }
-        let when = isSelection ? "\(snapshot.fmt.weekday(h.date)), \(snapshot.fmt.hour(h.date))" : "Jetzt"
+        let when = isSelection ? "\(snapshot.fmt.weekday(h.date)) \(snapshot.fmt.hour(h.date))" : "Jetzt"
         switch metric {
         case .temperature:
-            return "\(when) · \(h.temperature.deg) · gefühlt \(h.apparent.deg)"
+            return "\(when)  \(h.temperature.deg)  ·  gefühlt \(h.apparent.deg)"
         case .precipitation:
-            let total = hours.map(\.precipitation).reduce(0, +)
-            return "\(when) · \(h.precipProbability.int) % · \(h.precipitation.dec()) mm   (48 Std.: \(total.dec()) mm)"
+            return "\(when)  \(h.precipProbability.int) %  ·  \(h.precipitation.dec()) mm"
         case .wind:
-            return "\(when) · \(h.windSpeed.int) km/h \(compassText(h.windDirection)) · Böen \(h.windGusts.int) km/h"
+            return "\(when)  \(h.windSpeed.int) km/h  ·  Böen \(h.windGusts.int)"
         case .uv:
-            return "\(when) · UV \(h.uv.dec()) (\(uvCategory(h.uv)))"
+            return "\(when)  UV \(h.uv.int)"
         }
     }
 }

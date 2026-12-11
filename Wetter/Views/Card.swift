@@ -1,30 +1,31 @@
 import SwiftUI
 
 struct Card<Content: View>: View {
-    let title: String
-    let icon: String
+    let title: String?
     let content: Content
 
-    init(_ title: String, icon: String, @ViewBuilder content: () -> Content) {
+    init(_ title: String? = nil, icon: String = "", @ViewBuilder content: () -> Content) {
         self.title = title
-        self.icon = icon
         self.content = content()
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(title.uppercased(), systemImage: icon)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.white.opacity(0.6))
+        VStack(alignment: .leading, spacing: 12) {
+            if let title {
+                Text(title)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
             content
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(.ultraThinMaterial.opacity(0.85), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(.white.opacity(0.08), lineWidth: 0.5))
     }
 }
 
-/// Fortschrittsbalken mit Farbverlauf und Markierung (UV, Luftqualität, …)
+/// Dünner Balken mit Farbverlauf und Markierung (UV, Luftqualität)
 struct GradientMeter: View {
     let fraction: Double
     let colors: [Color]
@@ -35,11 +36,11 @@ struct GradientMeter: View {
                 Capsule().fill(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
                 Circle()
                     .fill(.white)
-                    .overlay(Circle().stroke(.black.opacity(0.4), lineWidth: 1))
-                    .frame(width: 8, height: 8)
-                    .offset(x: max(0, min(1, fraction)) * (geo.size.width - 8))
+                    .frame(width: 6, height: 6)
+                    .shadow(color: .black.opacity(0.3), radius: 1)
+                    .offset(x: max(0, min(1, fraction)) * (geo.size.width - 6))
             }
         }
-        .frame(height: 8)
+        .frame(height: 4)
     }
 }

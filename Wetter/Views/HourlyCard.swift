@@ -35,7 +35,7 @@ struct HourlyCard: View {
     }
 
     var body: some View {
-        Card(headline, icon: "clock") {
+        Card("Stündlich") {
             ScrollView(.horizontal) {
                 HStack(spacing: 4) {
                     ForEach(items) { item in
@@ -45,11 +45,6 @@ struct HourlyCard: View {
             }
             .scrollIndicators(.hidden)
         }
-    }
-
-    private var headline: String {
-        guard let today = snapshot.today else { return "Stündlich" }
-        return WeatherCode(today.code).description + " · Böen bis \(today.gustMax.int) km/h"
     }
 
     @ViewBuilder
@@ -77,11 +72,11 @@ struct HourlyCard: View {
                     .symbolRenderingMode(.multicolor)
                     .font(.system(size: 22))
                     .frame(height: 26)
-                Text(" ").font(.caption2)
-                Text(rise ? "Aufgang" : "Untergang")
-                    .font(.caption.weight(.medium))
+                Text(" ").font(.caption2.weight(.bold))
+                Text(" ")
+                    .font(.title3.weight(.medium))
             }
-            .frame(width: 62)
+            .frame(width: 52)
         }
     }
 }
