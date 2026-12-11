@@ -24,6 +24,8 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Dein Standort wird verwendet, um dir das Wetter genau dort anzuzeigen, wo du gerade bist.</string>
 	<key>UIApplicationSceneManifest</key>

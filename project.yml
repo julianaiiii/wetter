@@ -7,24 +7,42 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CODE_SIGN_IDENTITY: ""
+    TARGETED_DEVICE_FAMILY: "1"
+    GENERATE_INFOPLIST_FILE: NO
 targets:
   Wetter:
     type: application
     platform: iOS
     sources:
       - path: Wetter
+      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.julianaiiii.wetter
         PRODUCT_NAME: Wetter
         INFOPLIST_FILE: Wetter/Info.plist
-        GENERATE_INFOPLIST_FILE: NO
-        TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
-        CODE_SIGN_IDENTITY: ""
-        ENABLE_PREVIEWS: YES
+    dependencies:
+      - target: WetterWidgets
+        embed: true
     scheme: {}
+  WetterWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WetterWidgets
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.julianaiiii.wetter.widgets
+        PRODUCT_NAME: WetterWidgets
+        INFOPLIST_FILE: WetterWidgets/Info.plist
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework

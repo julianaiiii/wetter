@@ -1,6 +1,19 @@
 import SwiftUI
 import Charts
 
+extension View {
+    func hourAxis(_ fmt: Fmt, every: Int = 6) -> some View {
+        chartXAxis {
+            AxisMarks(values: .stride(by: .hour, count: every)) { value in
+                AxisGridLine()
+                AxisValueLabel {
+                    Text(value.as(Date.self).map { fmt.hourShort($0) } ?? "")
+                }
+            }
+        }
+    }
+}
+
 struct DayDetailView: View {
     let day: DayPoint
     let snapshot: WeatherSnapshot

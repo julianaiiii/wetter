@@ -39,9 +39,9 @@ final class AppModel {
     }
 
     func model(for place: Place) -> PlaceWeatherModel {
-        if let m = cache[place.cacheKey] { return m }
-        let m = PlaceWeatherModel(place: place)
+        let m = cache[place.cacheKey] ?? PlaceWeatherModel(place: place)
         cache[place.cacheKey] = m
+        m.isPrimary = place.id == places.first?.id
         return m
     }
 

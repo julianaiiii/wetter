@@ -9,11 +9,15 @@ struct ContentView: View {
         @Bindable var app = app
         let selected = app.selectedPlace.map { app.model(for: $0) }
         let snapshot = selected?.snapshot
+        let hour = selected?.scrubbedHour
+        let condition = hour.map { WeatherCode($0.code).condition } ?? snapshot?.condition ?? .clear
+        let isDay = hour?.isDay ?? snapshot?.current.isDay ?? true
 
         ZStack {
-            WeatherBackground(condition: snapshot?.condition ?? .clear,
-                              isDay: snapshot?.current.isDay ?? false)
-                .animation(.easeInOut(duration: 0.8), value: snapshot?.current.code)
+            WeatherBackground(condition: condition, isDay: isDay)
+                .id("\(condition)-\(isDay)")
+                .transition(.opacity)
+                .animation(.easeInOut(duration: 0.6), value: "\(condition)-\(isDay)")
 
             if app.places.isEmpty {
                 WelcomeView(
